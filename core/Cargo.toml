@@ -1,0 +1,18 @@
+[package]
+name = "nova_kernel"
+version = "0.1.0"
+edition = "2021"
+
+[[bin]]
+name = "nova_kernel"
+path = "src/main.rs"
+
+[profile.dev]
+panic = "abort"
+
+[profile.release]
+panic = "abort"
+lto = true
+
+# لا حاجة لأي crates خارجية في هذه المرحلة (no_std بحت).
+[dependencies]

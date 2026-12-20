@@ -1,0 +1,28 @@
+name: QEMU Debug
+
+on:
+  workflow_dispatch:
+  push:
+    branches: [ main ]
+
+jobs:
+  debug:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Install QEMU and binutils
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y qemu-system-x86 binutils
+
+      - name: Find kernel/image and inspect 0x108cc5
+        run: |
+          ls -la
+          find . -maxdepth 4 -type f \( -name "*.elf" -o -name "*.bin" -o -name "*.img" -o -name "*.iso" \)
+          for f in $(find . -maxdepth 4 -type f -name "*.elf"); do
+            echo "=== $f ==="
+            readelf -l -S "$f" || true
+            objdump -d -M intel "$f" | grep -C 15 -i "108cc5" || true
+          done

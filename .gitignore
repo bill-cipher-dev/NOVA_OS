@@ -1,8 +1,12 @@
-# مخرجات البناء
-target/
+**/recovery_vault/
 build/
 *.iso
-*.o
-
-# ملفات النظام
-.DS_Store
+*.img
+*.sig
+*.log
+target/
+*.pem
+*.key
+**/recovery_vault
+bsot/secure_log/boot_log.bin
+bsot/ai_preboot/tinyml_model.tflite

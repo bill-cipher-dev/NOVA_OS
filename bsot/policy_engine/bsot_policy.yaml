@@ -1,0 +1,14 @@
+version: "1.0.0"
+subsystem: "BSOT"
+
+thresholds:
+  allow_max_risk: 30
+  restricted_max_risk: 60
+  recovery_max_risk: 85
+
+enforcement:
+  halt_on_tamper: true
+  halt_on_hash_fail: true
+  halt_on_bad_sig: true
+  allow_unsigned_dev: true
+  min_security_version: 1

@@ -1,0 +1,10 @@
+[package]
+name = "nova_input_server"
+version = "0.1.0"
+edition = "2021"
+
+[[bin]]
+name = "nova_input_server"
+path = "src/main.rs"
+
+[dependencies]

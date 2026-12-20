@@ -1,0 +1,42 @@
+# NOVA_OS AI Integration Policies
+# Governs when and how AI subsystems interact with kernel services
+
+version: "1.0.0"
+model_name: "NOVA_AI_Sentinel"
+
+risk_scoring:
+  thresholds:
+    low:    { score: 0..30,  action: "monitor_only" }
+    medium: { score: 31..60, action: "alert_and_log" }
+    high:   { score: 61..85, action: "isolate_service" }
+    critical: { score: 86..100, action: "halt_and_recover" }
+
+intervention_rules:
+  anomaly_detection:
+    enabled: true
+    triggers:
+      - syscall_frequency_spike: { threshold: 500, window_ms: 1000 }
+      - memory_growth_rate: { threshold_mb_per_sec: 50 }
+      - ipc_flood: { messages_per_sec: 1000 }
+
+  auto_isolation:
+    enabled: true
+    method: "revoke_all_capabilities"
+    notify_supervisor: true
+    log_to_secure_audit: true
+
+  recovery_actions:
+    on_deadlock_predicted:
+      - action: "yield_force"
+        targets: "blocked_processes"
+    on_oom_predicted:
+      - action: "reclaim_low_priority"
+        targets: "idle_processes"
+    on_kernel_panic_risk:
+      - action: "trigger_recovery_vault"
+
+audit_policy:
+  all_ai_decisions_logged: true
+  log_format: "append_only_binary"
+  log_path: "/bsot/secure_log/boot_log.bin"
+  human_override_allowed: true

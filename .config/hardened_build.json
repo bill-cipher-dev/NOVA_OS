@@ -1,0 +1,50 @@
+{
+  "nova_os_build_hardening": "v1.0.0",
+  "description": "Hardened build configuration for NOVA_OS Microkernel",
+
+  "compiler_flags": {
+    "rust": {
+      "edition": "2021",
+      "profile": "release",
+      "panic": "abort",
+      "lto": true,
+      "codegen_units": 1,
+      "overflow_checks": true,
+      "debug_assertions": false
+    },
+    "nasm": {
+      "format": "elf64",
+      "warnings_as_errors": true
+    }
+  },
+
+  "memory_protections": {
+    "nx_xd_bit": true,
+    "stack_canaries": true,
+    "relro": "full",
+    "pie": true,
+    "w_xor_x": true,
+    "guard_pages": true,
+    "aslr": true
+  },
+
+  "dangerous_builtins_disabled": [
+    "gets", "strcpy", "sprintf", "scanf",
+    "memcpy_unchecked", "alloca"
+  ],
+
+  "kernel_hardening": {
+    "kernel_page_table_isolation": true,
+    "smep": true,
+    "smap": true,
+    "umip": true,
+    "cet_shadow_stack_ready": true,
+    "spectre_mitigations": "retpoline"
+  },
+
+  "link_flags": {
+    "no_default_libs": true,
+    "no_std": true,
+    "linker_script": "boot/linker.ld"
+  }
+}

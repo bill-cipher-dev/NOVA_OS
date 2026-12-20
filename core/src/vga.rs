@@ -1,3 +1,5 @@
+#![allow(dead_code)]
+
 // NOVA_OS - core/src/vga.rs
 //
 // كاتب نصي دنيا فوق ذاكرة VGA النصية (0xB8000). هذا مؤقت لأغراض التشخيص
@@ -56,9 +58,40 @@ impl Writer {
 
     fn new_line(&mut self) {
         self.col = 0;
-        self.row += 1;
-        if self.row >= VGA_HEIGHT {
-            self.row = 0; // مؤقت: لا يوجد scroll بعد
+        if self.row < VGA_HEIGHT - 1 {
+            self.row += 1;
+        } else {
+            // التمرير للأعلى بسطر واحد (Vertical Scrolling)
+            unsafe {
+                for y in 1..VGA_HEIGHT {
+                    for x in 0..VGA_WIDTH {
+                        let src = ((y * VGA_WIDTH) + x) * 2;
+                        let dst = (((y - 1) * VGA_WIDTH) + x) * 2;
+                        *VGA_BUFFER.add(dst) = *VGA_BUFFER.add(src);
+                        *VGA_BUFFER.add(dst + 1) = *VGA_BUFFER.add(src + 1);
+                    }
+                }
+                for x in 0..VGA_WIDTH {
+                    let offset = (((VGA_HEIGHT - 1) * VGA_WIDTH) + x) * 2;
+                    *VGA_BUFFER.add(offset) = b' ';
+                    *VGA_BUFFER.add(offset + 1) = LIGHT_GREEN_ON_BLACK;
+                }
+            }
         }
     }
+}
+
+static GLOBAL_VGA: crate::spinlock::Spinlock<Writer> =
+    crate::spinlock::Spinlock::new(Writer { col: 0, row: 0 });
+
+pub fn print_char(byte: u8) {
+    GLOBAL_VGA.lock().write_byte(byte);
+}
+
+pub fn print_str(s: &str) {
+    GLOBAL_VGA.lock().write_str(s);
+}
+
+pub fn clear_screen() {
+    GLOBAL_VGA.lock().clear_screen();
 }

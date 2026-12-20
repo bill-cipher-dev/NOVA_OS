@@ -1,0 +1,49 @@
+# NOVA_OS Kernel Security Policy & Hardening Constitution
+# Version: 1.0.0
+# Model: seL4 / NOVA Microhypervisor Strict Capability Paradigm
+
+[system_identity]
+os_name = "NOVA_OS"
+kernel_mode = "Microkernel"
+architecture = "x86_64"
+privilege_levels = ["Ring 0 (Kernel)", "Ring 3 (Userland Services & Apps)"]
+
+[process_whitelist]
+# Only strictly verified binaries are permitted to spawn in userland:
+allowed_pids = [
+    { pid = 1,   name = "init_supervisor",  description = "Root Supervisor & Service Manager" },
+    { pid = 201, name = "vfs_daemon",        description = "Virtual File System Service" },
+    { pid = 202, name = "auth_daemon",       description = "Security Token & Badge Minting Service" },
+    { pid = 203, name = "userland_shell",    description = "Interactive Terminal Shell" },
+    { pid = 300, name = "sentinel_watchdog", description = "Health Monitor & Fault Recovery" }
+]
+
+[memory_protection]
+# W^X (Write XOR Execute) strictly enforced via hardware NX/XD bit
+enforce_nx_bit        = true
+null_page_guard       = true
+kernel_space_isolation = "Top-level P4 page tables isolated per process"
+user_stack_base       = "0x0000_7000_0000_0000"
+user_heap_base        = "0x0000_7100_0000_0000"
+aslr_ready            = true
+
+[capability_rules]
+# Principles of Least Privilege (PoLP)
+root_access_forbidden           = true
+ambient_authority_forbidden     = true
+default_rights                  = "NONE"
+max_caps_per_process            = 64
+delegation_requires_grant_right = true
+cascading_revocation_enforced   = true
+
+[hardware_access]
+io_port_access = "Explicit Capability Only"
+irq_binding    = "Explicit Capability Only"
+direct_dma     = "Prohibited in Userland"
+
+[network_policy]
+mode                   = "ON_DEMAND_ONLY"
+default_network_access = "DENY"
+require_capability     = true
+allowed_net_pids       = [204]
+auto_disable_on_idle   = true

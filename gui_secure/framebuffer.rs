@@ -214,8 +214,9 @@ impl Framebuffer {
     }
 
     pub fn set_pixel(&mut self, x: usize, y: usize, color: Color) {
-        if x < self.width && y < self.height {
-            self.backbuffer[y * self.width + x] = color.0;
+        let idx = y.saturating_mul(self.width).saturating_add(x);
+        if x < self.width && y < self.height && idx < self.backbuffer.len() {
+            self.backbuffer[idx] = color.0;
         }
     }
 
